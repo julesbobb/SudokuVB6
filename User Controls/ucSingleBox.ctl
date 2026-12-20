@@ -477,7 +477,7 @@ Private Sub UserControl_KeyDown(KeyCode As Integer, Shift As Integer)
             End If
             SetColor
         End If
-        RaiseEvent CheckInteger(CInt(Chr(KeyCode)))
+        RaiseEvent CheckInteger(number)
         Exit Sub
     End If
     
