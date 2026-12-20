@@ -30,11 +30,11 @@ Public Enum BoxIndex
 End Enum
 
 Public Enum Difficulty
-    VeryEasy = 45
-    Easy = 37
-    Medium = 31
-    Hard = 24
-    Expert = 14
+    VeryEasy = 44
+    Easy = 41
+    Medium = 38
+    Hard = 30
+    Expert = 25
 End Enum
 
 

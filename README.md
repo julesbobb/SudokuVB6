@@ -1,6 +1,13 @@
 # SudokuVB6
 Sudoku, written in VB6
 
+Puzzle levels target 44, 41, 38, 35, and 32 starting clues from Very Easy
+through Expert. Clues are removed only while the puzzle remains solvable
+using naked and hidden singles, which also guarantees a unique solution.
+Clue count is a rough difficulty guide, not a precise rating; if the target
+cannot be reached after three attempts, the puzzle keeps the fewest clues
+found. Creating a puzzle may take longer than before.
+
 Run `Database.sql` to create a new SQL Server database, then run
 `GameLogging.sql` against it. For an existing `Suduko` database, run
 `GameLogging.sql` to add the game logging tables and columns. Configure the
