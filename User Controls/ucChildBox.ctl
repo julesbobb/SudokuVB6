@@ -107,6 +107,7 @@ Dim i As Integer
 
 Private m_bMyIndex As Integer
 Private Boxes(8) As Integer
+Private IsEnabled As Boolean
 
 Public Event FocusBox(ChildIndex As Integer, BoxIndex As Integer)
 Public Event HightLightNumbers(pNumber As Integer)
@@ -114,8 +115,15 @@ Public Event ResetBoxEvent()
 
 Private m_bBoxItem As Boolean
 Public Event CheckWin()
+Public Event MoveMade(ByVal BoxIndex As Integer, ByVal OldValue As Integer, ByVal NewValue As Integer, Cancel As Boolean)
 
+Private Sub ucSingleBox1_MoveMade(Index As Integer, ByVal OldValue As Integer, ByVal NewValue As Integer, Cancel As Boolean)
+    RaiseEvent MoveMade(Index, OldValue, NewValue, Cancel)
+End Sub
 
+Public Property Get InputAt(Index As Integer) As String
+    InputAt = ucSingleBox1(Index).GetInput
+End Property
 
 Public Property Get MyIndex() As Integer
 
@@ -127,6 +135,18 @@ Public Property Let MyIndex(ByVal bNewValue As Integer)
 
     m_bMyIndex = bNewValue
 
+End Property
+
+Public Property Get Enabled() As Boolean
+    Enabled = IsEnabled
+End Property
+
+Public Property Let Enabled(ByVal value As Boolean)
+    Dim i As Integer
+    IsEnabled = value
+    For i = 0 To 8
+        ucSingleBox1(i).Enabled = value
+    Next
 End Property
 
 

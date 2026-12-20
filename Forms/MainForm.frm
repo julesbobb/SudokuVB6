@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "mscomctl.OCX"
 Begin VB.Form MainForm 
    Caption         =   "Sudoku"
    ClientHeight    =   8715
@@ -99,6 +99,16 @@ Begin VB.Form MainForm
       Top             =   4320
       Width           =   2970
    End
+   Begin VB.CheckBox cbPlayOffline 
+      Caption         =   "Play Offline"
+      Enabled         =   0   'False
+      Height          =   375
+      Left            =   6600
+      TabIndex        =   17
+      Top             =   4800
+      Visible         =   0   'False
+      Width           =   1935
+   End
    Begin VB.CommandButton cmdCheckResult 
       Caption         =   "Check Result"
       Height          =   330
@@ -166,6 +176,14 @@ Begin VB.Form MainForm
       Top             =   1080
       Width           =   1620
    End
+   Begin VB.Label lblRecordingStatus 
+      Caption         =   "No active game"
+      Height          =   375
+      Left            =   6600
+      TabIndex        =   18
+      Top             =   5280
+      Width           =   3255
+   End
    Begin VB.Label Label1 
       Caption         =   "Jules Suduko Game"
       BeginProperty Font 
@@ -206,22 +224,61 @@ Dim Solution() As Integer
 Dim GameDifficulty As Difficulty
 Dim LoggedInUser As User
 Dim DifficultyIndex As Integer
+Private GameRunning As Boolean
+Private GameSessionStarted As Boolean
+Private GameOffline As Boolean
+Private GameRecording As Boolean
+Private GameCompleted As Boolean
 
 
 Private Sub bnReset_Click()
+    ucStopWatch1.StopTimer
+    SaveGameState "Reset"
+    ucParentBox1.EndGame
     ucStopWatch1.ResetTimer
+    GameRunning = False
+    ucParentBox1.Enabled = False
+    GameSessionStarted = False
+    GameOffline = False
+    GameRecording = False
+    GameCompleted = False
+    UpdateGameControls
 End Sub
 
 Private Sub bnStart_Click()
+    If GameRunning Then Exit Sub
+    If Not ucParentBox1.PuzzleReady Then
+        MsgBox "Create a puzzle before starting a game.", vbInformation, "Sudoku"
+        Exit Sub
+    End If
+    If Not GameSessionStarted Then
+        If GameCompleted Then
+            ucStopWatch1.ResetTimer
+            tbResult.Text = ""
+            GameCompleted = False
+        End If
+        GameRecording = IsUserLoggedIn() And cbPlayOffline.value = vbUnchecked
+        GameSessionStarted = True
+        UpdateGameControls
+    End If
+    StartGameLogging
     ucStopWatch1.StartTimer
+    GameRunning = True
+    ucParentBox1.Enabled = True
+    UpdateGameControls
 End Sub
 
 Private Sub bnStop_Click()
+    If Not GameRunning Then Exit Sub
     ucStopWatch1.StopTimer
+    GameRunning = False
+    ucParentBox1.Enabled = False
+    UpdateGameControls
+    SaveGameState "Stopped"
 End Sub
 
 Private Sub cbIsNote_Click()
-    IsNote = CBool(cbIsNote.Value)
+    IsNote = CBool(cbIsNote.value)
 End Sub
 
 Private Sub cmdCheckResult_Click()
@@ -233,15 +290,75 @@ Private Sub cmdCheckResult_Click()
 End Sub
 
 Private Sub cmdCreatePuzzle_Click()
+    ucStopWatch1.StopTimer
+    SaveGameState "Replaced"
+    ucParentBox1.EndGame
+    ucStopWatch1.ResetTimer
+    GameRunning = False
+    ucParentBox1.Enabled = False
+    GameSessionStarted = False
+    GameOffline = False
+    GameRecording = False
+    GameCompleted = False
+    UpdateGameControls
     CreateSudoku
     ucParentBox1.SetGame CInt(GameDifficulty), DifficultyIndex
-    ucStopWatch1.StartTimer
+    bnStart_Click
 End Sub
 
 Private Sub Form_Load()
     ucStopWatch1.ResetTimer
+    ucParentBox1.Enabled = False
     GameDifficulty = Medium
     DifficultyIndex = 2
+    UpdateGameControls
+End Sub
+
+Private Sub Form_QueryUnload(Cancel As Integer, UnloadMode As Integer)
+    If GameRunning Then
+        ucStopWatch1.StopTimer
+        SaveGameState "Stopped"
+    End If
+End Sub
+
+Private Sub StartGameLogging()
+    If Not GameRecording Or GameOffline Or Not IsUserLoggedIn() Then Exit Sub
+    On Error GoTo DatabaseError
+    ucParentBox1.StartGame
+    Exit Sub
+DatabaseError:
+    HandleDatabaseError Err.Description
+End Sub
+
+Private Sub SaveGameState(ByVal GameStatus As String)
+    If Not GameRecording Or GameOffline Or Not IsUserLoggedIn() Then Exit Sub
+    On Error GoTo DatabaseError
+    ucParentBox1.SaveState GameStatus, ucStopWatch1.ElapsedSeconds
+    Exit Sub
+DatabaseError:
+    HandleDatabaseError Err.Description
+End Sub
+
+Public Sub HandleDatabaseError(ByVal Description As String)
+    If GameOffline Then Exit Sub
+    If Not GameSessionStarted Then
+        MsgBox "Database error: " & Description, vbExclamation, "Database error"
+        Exit Sub
+    End If
+    GameOffline = True
+    UpdateGameControls
+    MsgBox "Database error: " & Description & vbCrLf & vbCrLf & _
+        "This game will continue without database logging. Unsaved changes cannot be recovered. " & _
+        "Logging can be used again for the next game.", vbExclamation, "Database error"
+End Sub
+
+Private Sub ucParentBox1_MoveMade(ByVal CellIndex As Integer, ByVal OldValue As Integer, ByVal NewValue As Integer, Cancel As Boolean)
+    If Not GameRecording Or GameOffline Or Not IsUserLoggedIn() Then Exit Sub
+    On Error GoTo DatabaseError
+    ucParentBox1.SaveMove CellIndex, OldValue, NewValue
+    Exit Sub
+DatabaseError:
+    HandleDatabaseError Err.Description
 End Sub
 
 Private Sub LogIn_Click()
@@ -249,6 +366,7 @@ Private Sub LogIn_Click()
     frm.Reset
     frmLogin.Show vbModal
     Set frmLogin = Nothing
+    UpdateGameControls
     If modMain.LoggedInUser Is Nothing Then
         StatusBar1.Panels(1).Text = "Logged Off"
         Exit Sub
@@ -262,8 +380,38 @@ Private Sub LogIn_Click()
 End Sub
 
 Private Sub LogOut_Click()
+    SaveGameState "LoggedOut"
+    GameRecording = False
     modMain.LoggedInUser = Nothing
     StatusBar1.Panels(1).Text = "Logged Off"
+    UpdateGameControls
+End Sub
+
+Private Function IsUserLoggedIn() As Boolean
+    If Not modMain.LoggedInUser Is Nothing Then
+        IsUserLoggedIn = modMain.LoggedInUser.IsValidUser
+    End If
+End Function
+
+Private Sub UpdateGameControls()
+    Dim LoggedIn As Boolean
+    LoggedIn = IsUserLoggedIn()
+    cbPlayOffline.Visible = LoggedIn
+    cbPlayOffline.Enabled = LoggedIn And Not GameSessionStarted
+    LogIn.Enabled = Not GameOffline And (Not GameSessionStarted Or Not LoggedIn)
+    If Not GameSessionStarted Then
+        lblRecordingStatus.Caption = "No active game"
+    ElseIf GameOffline Then
+        lblRecordingStatus.Caption = "Database unavailable"
+    ElseIf GameRecording Then
+        If GameRunning Then
+            lblRecordingStatus.Caption = "Recording"
+        Else
+            lblRecordingStatus.Caption = "Recording (paused)"
+        End If
+    Else
+        lblRecordingStatus.Caption = "Offline"
+    End If
 End Sub
 
 Private Sub Option1_Click(Index As Integer)
@@ -284,7 +432,18 @@ End Sub
 
 
 Private Sub ucParentBox1_CheckWin()
-    If ucParentBox1.IsCompleted Then
+    If GameRunning And ucParentBox1.IsCompleted Then
+        ucStopWatch1.StopTimer
+        GameRunning = False
+        ucParentBox1.Enabled = False
+        SaveGameState "Completed"
+        ucParentBox1.EndGame
+        GameSessionStarted = False
+        GameOffline = False
+        GameRecording = False
+        GameCompleted = True
+        UpdateGameControls
+        tbResult.Text = "Completed!!"
         MsgBox "You did it!!!", vbExclamation, "Completed"
     End If
 End Sub
