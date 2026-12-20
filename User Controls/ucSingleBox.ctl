@@ -442,12 +442,18 @@ Private Sub SetBackColor(color As Variant)
 End Sub
 
 Private Sub UserControl_KeyDown(KeyCode As Integer, Shift As Integer)
-    If IsNumeric(Chr(KeyCode)) Then
-        Dim number As Integer
-        Dim OldValue As Integer
-        Dim Cancel As Boolean
+    Dim number As Integer
+    Dim OldValue As Integer
+    Dim Cancel As Boolean
+
+    If IsNumeric(Chr(KeyCode)) Or (KeyCode >= 96 And KeyCode <= 105) Then
         If IsLocked Then Exit Sub
-        number = CInt(Chr(KeyCode))
+
+        If IsNumeric(Chr(KeyCode)) Then
+            number = CInt(Chr(KeyCode))
+        Else
+            number = KeyCode - 96
+        End If
         If number = 0 Then
             Exit Sub
         End If
