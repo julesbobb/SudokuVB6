@@ -33,8 +33,8 @@ Public Enum Difficulty
     VeryEasy = 44
     Easy = 41
     Medium = 38
-    Hard = 35
-    Expert = 32
+    Hard = 33
+    Expert = 30
 End Enum
 
 
