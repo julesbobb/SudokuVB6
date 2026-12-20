@@ -340,7 +340,7 @@ End Sub
 Private Sub SetLockedNumbers(pLockedNumber As Integer)
     Dim a As Integer, b As Integer, counter As Integer
     Dim locks() As Variant
-    locks = LockIndexes(pLockedNumber)
+    locks = CreatePuzzleLocks(pLockedNumber)
     GameLocks = LockedIndexesString(locks)
     For a = 0 To 8
         For b = 0 To 8
@@ -388,29 +388,6 @@ Private Function IsLocked(locks() As Variant, number As Integer) As Boolean
         End If
     Next
     IsLocked = False
-End Function
-
-'loops through the 81 numbers. Randomly selects which index to lock i.e. are visible on a new game
-'All non-locks are set to zero
-Private Function LockIndexes(NumberOfLocks As Integer) As Variant()
-    Dim locks(80) As Variant
-    Dim i As Integer, n As Integer
-    Dim num As Integer
-    For i = 0 To NumberOfLocks - 1
-GetRandomNumber:
-        num = RandomInteger(1, 81)
-        For n = 0 To NumberOfLocks - 1
-            If num = locks(n) Then
-                GoTo GetRandomNumber
-            End If
-        Next
-        locks(i) = num
-    Next
-    LockIndexes = locks
-End Function
-
-Private Function RandomInteger(Lowerbound As Integer, Upperbound As Integer) As Integer 'The random number generator code
-    RandomInteger = Int((Upperbound - Lowerbound + 1) * Rnd + Lowerbound)
 End Function
 
 Private Sub ucChildBox1_HightLightNumbers(Index As Integer, pNumber As Integer)
