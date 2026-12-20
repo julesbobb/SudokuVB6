@@ -139,6 +139,7 @@ Private GameSolution As String
 Private GameLocks As String
 Private GameDifficulty As Integer
 Private HasGame As Boolean
+Private IsEnabled As Boolean
 
 Private Sub ucChildBox1_MoveMade(Index As Integer, ByVal BoxIndex As Integer, ByVal OldValue As Integer, ByVal NewValue As Integer, Cancel As Boolean)
     Dim CellIndex As Integer
@@ -174,6 +175,18 @@ End Function
 
 Public Property Get PuzzleReady() As Boolean
     PuzzleReady = HasGame
+End Property
+
+Public Property Get Enabled() As Boolean
+    Enabled = IsEnabled
+End Property
+
+Public Property Let Enabled(ByVal value As Boolean)
+    Dim i As Integer
+    IsEnabled = value
+    For i = 0 To 8
+        ucChildBox1(i).Enabled = value
+    Next
 End Property
 
 Public Sub StartGame()

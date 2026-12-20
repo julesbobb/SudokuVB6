@@ -537,4 +537,16 @@ Public Property Get number() As Integer
     End If
 End Property
 
+Public Property Get Enabled() As Boolean
+    Enabled = lblNumber.Enabled
+End Property
+
+Public Property Let Enabled(ByVal value As Boolean)
+    lblNumber.Enabled = value
+    Dim i As Integer
+    For i = 0 To 8
+        lblNote(i).Enabled = value
+    Next
+End Property
+
 

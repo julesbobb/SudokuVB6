@@ -107,6 +107,7 @@ Dim i As Integer
 
 Private m_bMyIndex As Integer
 Private Boxes(8) As Integer
+Private IsEnabled As Boolean
 
 Public Event FocusBox(ChildIndex As Integer, BoxIndex As Integer)
 Public Event HightLightNumbers(pNumber As Integer)
@@ -134,6 +135,18 @@ Public Property Let MyIndex(ByVal bNewValue As Integer)
 
     m_bMyIndex = bNewValue
 
+End Property
+
+Public Property Get Enabled() As Boolean
+    Enabled = IsEnabled
+End Property
+
+Public Property Let Enabled(ByVal value As Boolean)
+    Dim i As Integer
+    IsEnabled = value
+    For i = 0 To 8
+        ucSingleBox1(i).Enabled = value
+    Next
 End Property
 
 

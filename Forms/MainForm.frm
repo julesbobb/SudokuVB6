@@ -1,5 +1,5 @@
 VERSION 5.00
-Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.0#0"; "MSCOMCTL.OCX"
+Object = "{831FDD16-0C5C-11D2-A9FC-0000F8754DA1}#2.1#0"; "mscomctl.OCX"
 Begin VB.Form MainForm 
    Caption         =   "Sudoku"
    ClientHeight    =   8715
@@ -99,7 +99,7 @@ Begin VB.Form MainForm
       Top             =   4320
       Width           =   2970
    End
-   Begin VB.CheckBox cbPlayOffline
+   Begin VB.CheckBox cbPlayOffline 
       Caption         =   "Play Offline"
       Enabled         =   0   'False
       Height          =   375
@@ -108,14 +108,6 @@ Begin VB.Form MainForm
       Top             =   4800
       Visible         =   0   'False
       Width           =   1935
-   End
-   Begin VB.Label lblRecordingStatus
-      Caption         =   "No active game"
-      Height          =   375
-      Left            =   6600
-      TabIndex        =   18
-      Top             =   5280
-      Width           =   3255
    End
    Begin VB.CommandButton cmdCheckResult 
       Caption         =   "Check Result"
@@ -183,6 +175,14 @@ Begin VB.Form MainForm
       TabIndex        =   12
       Top             =   1080
       Width           =   1620
+   End
+   Begin VB.Label lblRecordingStatus 
+      Caption         =   "No active game"
+      Height          =   375
+      Left            =   6600
+      TabIndex        =   18
+      Top             =   5280
+      Width           =   3255
    End
    Begin VB.Label Label1 
       Caption         =   "Jules Suduko Game"
@@ -257,7 +257,7 @@ Private Sub bnStart_Click()
             tbResult.Text = ""
             GameCompleted = False
         End If
-        GameRecording = IsUserLoggedIn() And cbPlayOffline.Value = vbUnchecked
+        GameRecording = IsUserLoggedIn() And cbPlayOffline.value = vbUnchecked
         GameSessionStarted = True
         UpdateGameControls
     End If
@@ -278,7 +278,7 @@ Private Sub bnStop_Click()
 End Sub
 
 Private Sub cbIsNote_Click()
-    IsNote = CBool(cbIsNote.Value)
+    IsNote = CBool(cbIsNote.value)
 End Sub
 
 Private Sub cmdCheckResult_Click()
