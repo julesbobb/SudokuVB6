@@ -118,7 +118,9 @@ Private Sub cmdOK_Click()
         'place code to here to pass the
         'success to the calling sub
         'setting a global var is the easiest
+        On Error GoTo DatabaseError
         modMain.LoggedInUser = CheckUser(txtUserName, txtPassword)
+        On Error GoTo 0
         
         If modMain.LoggedInUser.IsValidUser Then
             Me.Hide
@@ -127,4 +129,8 @@ Private Sub cmdOK_Click()
             txtPassword.SetFocus
         End If
     End If
+    Exit Sub
+DatabaseError:
+    MainForm.HandleDatabaseError Err.Description
+    Me.Hide
 End Sub

@@ -114,8 +114,15 @@ Public Event ResetBoxEvent()
 
 Private m_bBoxItem As Boolean
 Public Event CheckWin()
+Public Event MoveMade(ByVal BoxIndex As Integer, ByVal OldValue As Integer, ByVal NewValue As Integer, Cancel As Boolean)
 
+Private Sub ucSingleBox1_MoveMade(Index As Integer, ByVal OldValue As Integer, ByVal NewValue As Integer, Cancel As Boolean)
+    RaiseEvent MoveMade(Index, OldValue, NewValue, Cancel)
+End Sub
 
+Public Property Get InputAt(Index As Integer) As String
+    InputAt = ucSingleBox1(Index).GetInput
+End Property
 
 Public Property Get MyIndex() As Integer
 

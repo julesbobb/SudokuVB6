@@ -321,6 +321,7 @@ Public Event CheckInteger(pNumber As Integer)
 Public Event HightLightNumber(pNumber As Integer)
 Public Event ResetBoxEvent()
 Public Event CheckWin()
+Public Event MoveMade(ByVal OldValue As Integer, ByVal NewValue As Integer, Cancel As Boolean)
 Private Const ValidForeColor As Variant = &H80000008
 Private Const DuplicateForeColor As Variant = &HFF&
 Private SolutionNumber As Integer
@@ -398,18 +399,31 @@ End Sub
 
 Private Sub UserControl_KeyPress(KeyAscii As Integer)
     If KeyAscii = Direction.Backspace And IsLocked = False Then
-        ClearBox
+        If IsNote Then
+            HideAllNotes
+        Else
+            ClearBox
+        End If
     End If
 End Sub
 
 Private Sub ClearBox()
+    Dim Cancel As Boolean
+    If IsNumeric(lblNumber.Caption) Then
+        RaiseEvent MoveMade(CInt(lblNumber.Caption), 0, Cancel)
+        If Cancel Then Exit Sub
+    End If
     lblNumber.Caption = ""
     SetBackColor (NoNumberBackColor)
 End Sub
 
 Private Sub UserControl_KeyUp(KeyCode As Integer, Shift As Integer)
     If KeyCode = Direction.Delete And IsLocked = False Then
-        ClearBox
+        If IsNote Then
+            HideAllNotes
+        Else
+            ClearBox
+        End If
     End If
 End Sub
 
@@ -430,11 +444,21 @@ End Sub
 Private Sub UserControl_KeyDown(KeyCode As Integer, Shift As Integer)
     If IsNumeric(Chr(KeyCode)) Then
         Dim number As Integer
+        Dim OldValue As Integer
+        Dim Cancel As Boolean
+        If IsLocked Then Exit Sub
         number = CInt(Chr(KeyCode))
         If number = 0 Then
             Exit Sub
         End If
         
+        If Not IsNote And Not IsLocked Then
+            If IsNumeric(lblNumber.Caption) Then OldValue = CInt(lblNumber.Caption)
+            If OldValue <> number Then
+                RaiseEvent MoveMade(OldValue, number, Cancel)
+                If Cancel Then Exit Sub
+            End If
+        End If
         lblNumber.Visible = Not IsNote
         If IsNote And IsLocked = False Then
             lblNote(number - 1).Visible = Not lblNote(number - 1).Visible
@@ -475,6 +499,8 @@ End Sub
 Public Property Let SetNumber(ByVal iNewValue As Integer)
 
     SolutionNumber = iNewValue
+    HideAllNotes
+    lblNumber.Visible = True
     
     'Unlock
     lblNumber.Enabled = True

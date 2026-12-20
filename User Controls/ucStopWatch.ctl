@@ -37,48 +37,71 @@ Attribute VB_PredeclaredId = False
 Attribute VB_Exposed = False
 Option Explicit
 
-Dim hour, minute, second As Integer
-Dim StartTime As Date
-Dim FinishTime As Date
-    
+Private Declare Function GetTickCount Lib "kernel32" () As Long
+
+Private ElapsedMilliseconds As Double
+Private StartedTick As Double
+Private IsRunning As Boolean
+
 Private Sub Timer1_Timer()
-    If second = 59 Then
-        second = 0
-        If minute = 59 Then
-            minute = 0
-            hour = hour + 1
-        Else
-            minute = minute + 1
-        End If
-    Else
-        second = second + 1
-    End If
     ShowTime
 End Sub
 
 Private Sub ShowTime()
-    Label1.Caption = Format(hour, "00") + ":" + Format(minute, "00") + ":" + Format(second, "00")
+    Dim TotalSeconds As Long
+    TotalSeconds = ElapsedSeconds
+    Label1.Caption = Format$(TotalSeconds \ 3600, "00") & ":" & _
+        Format$((TotalSeconds Mod 3600) \ 60, "00") & ":" & Format$(TotalSeconds Mod 60, "00")
 End Sub
 
 Public Sub StartTimer()
+    If IsRunning Then Exit Sub
+    StartedTick = TickCount()
+    IsRunning = True
     Timer1.Enabled = True
 End Sub
 
 Public Sub StopTimer()
+    UpdateElapsed
+    IsRunning = False
     Timer1.Enabled = False
+    ShowTime
 End Sub
 
+Public Property Get ElapsedSeconds() As Long
+    UpdateElapsed
+    ElapsedSeconds = CLng(Fix(ElapsedMilliseconds / 1000#))
+End Property
+
 Public Sub ResetTimer()
-    hour = 0
-    minute = 0
-    second = 0
-    ShowTime
+    IsRunning = False
     Timer1.Enabled = False
-    FinishTime = Now
+    ElapsedMilliseconds = 0
+    ShowTime
+End Sub
+
+Private Function TickCount() As Double
+    Dim Tick As Long
+    Tick = GetTickCount()
+    If Tick < 0 Then
+        TickCount = CDbl(Tick) + 4294967296#
+    Else
+        TickCount = CDbl(Tick)
+    End If
+End Function
+
+Private Sub UpdateElapsed()
+    Dim CurrentTick As Double
+    Dim Delta As Double
+    If Not IsRunning Then Exit Sub
+    CurrentTick = TickCount()
+    Delta = CurrentTick - StartedTick
+    If Delta < 0 Then Delta = Delta + 4294967296#
+    ElapsedMilliseconds = ElapsedMilliseconds + Delta
+    StartedTick = CurrentTick
 End Sub
 
 Private Sub UserControl_Initialize()
     Timer1.Interval = 1000
-    Timer1.Enabled = False
-    Reset
+    ResetTimer
 End Sub
