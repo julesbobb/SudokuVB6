@@ -12,7 +12,7 @@ Begin VB.UserControl ucSingleBox
    Begin VB.Label lblNumber 
       Alignment       =   2  'Center
       BackColor       =   &H80000005&
-      Caption         =   "5"
+      Caption         =   ""
       BeginProperty Font 
          Name            =   "Arial Narrow"
          Size            =   30
@@ -22,7 +22,7 @@ Begin VB.UserControl ucSingleBox
          Italic          =   0   'False
          Strikethrough   =   0   'False
       EndProperty
-      ForeColor       =   &H80000005&
+      ForeColor       =   &H80000008&
       Height          =   720
       Left            =   0
       TabIndex        =   9
